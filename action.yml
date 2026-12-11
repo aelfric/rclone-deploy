@@ -1,0 +1,38 @@
+name: rclone-deploy
+description: Deploys the specified directory to a remote server via rclone.
+inputs:
+  source:
+    required: true
+    description: The local path whose contents are deployed.
+  user:
+    required: true
+    description: The user name to login as.
+  destination:
+    required: false
+    description: Directory on the server to replace with the source's contents; files not in the source are deleted. Absolute within the deploy user's chroot.
+    default: "/public"
+  key:
+    required: true
+    description: The private SSH key of the deployment user.
+runs:
+  using: composite
+  steps:
+    - name: Install rclone
+      shell: bash
+      run: sudo apt-get install -y rclone
+    - name: Deploy
+      shell: bash
+      run: |
+        install -m 600 /dev/null "$RUNNER_TEMP/key"
+        printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/key"
+        rclone sync "$SOURCE" "site:$DESTINATION" --verbose
+      env:
+        SOURCE: ${{ inputs.source }}
+        DESTINATION: ${{ inputs.destination }}
+        DEPLOY_KEY: ${{ inputs.key }}
+        RCLONE_CONFIG_SITE_TYPE: sftp
+        RCLONE_CONFIG_SITE_HOST: 157.245.92.56
+        RCLONE_CONFIG_SITE_USER: ${{ inputs.user }}
+        RCLONE_CONFIG_SITE_KEY_FILE: ${{ runner.temp }}/key
+        RCLONE_CONFIG_SITE_KNOWN_HOSTS_FILE: ${{ github.action_path }}/known_hosts
+        RCLONE_CONFIG_SITE_SHELL_TYPE: none
