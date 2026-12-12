@@ -31,7 +31,7 @@ runs:
         DESTINATION: ${{ inputs.destination }}
         DEPLOY_KEY: ${{ inputs.key }}
         RCLONE_CONFIG_SITE_TYPE: sftp
-        RCLONE_CONFIG_SITE_HOST: 157.245.92.56
+        RCLONE_CONFIG_SITE_HOST: dvergatal.frankriccobono.com
         RCLONE_CONFIG_SITE_USER: ${{ inputs.user }}
         RCLONE_CONFIG_SITE_KEY_FILE: ${{ runner.temp }}/key
         RCLONE_CONFIG_SITE_KNOWN_HOSTS_FILE: ${{ github.action_path }}/known_hosts
